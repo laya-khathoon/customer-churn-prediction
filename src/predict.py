@@ -93,6 +93,30 @@ def predict_customer(customer, model_data):
 
 
 # ==========================================
+# 4. Plain-language risk level
+# ==========================================
+
+LOW_RISK_BELOW = 0.30
+HIGH_RISK_FROM = 0.60
+
+
+def risk_level(churn_probability):
+    """Return "Low", "Medium" or "High" for a churn probability.
+
+    Bands: below 30% is Low, 30% up to 60% is Medium, 60% and above is High.
+    These are display bands only; the churn prediction itself still uses the
+    model's saved threshold.
+    """
+    if not 0 <= churn_probability <= 1:
+        raise ValueError("Churn probability must be between 0 and 1.")
+    if churn_probability < LOW_RISK_BELOW:
+        return "Low"
+    if churn_probability < HIGH_RISK_FROM:
+        return "Medium"
+    return "High"
+
+
+# ==========================================
 # Sample customer used by the script
 # ==========================================
 
