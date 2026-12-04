@@ -166,6 +166,8 @@ def main():
         f"{churn_probability:.2%}"
     )
 
+    print(f"Risk Level: {risk_level(churn_probability)}")
+
     print(
         f"Classification Threshold: "
         f"{threshold:.2f}"
