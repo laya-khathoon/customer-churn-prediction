@@ -67,6 +67,32 @@ def validate_customer(customer):
         raise ValueError(
             f"predict_customer expects exactly one customer row, got {len(customer)}."
         )
+    validate_numbers(customer)
+
+
+NUMBER_COLUMNS = ["tenure", "MonthlyCharges", "TotalCharges"]
+
+
+def validate_numbers(customer):
+    """Raise a clear error when tenure or a charge is negative or not a number.
+
+    TotalCharges may be blank for a brand new customer (the Telco data has
+    blanks there), so an empty value is allowed and left to the preprocessor.
+    """
+    for column in NUMBER_COLUMNS:
+        if column not in customer.columns:
+            continue
+        for value in customer[column]:
+            if isinstance(value, str) and not value.strip() and column == "TotalCharges":
+                continue
+            try:
+                number = float(value)
+            except (TypeError, ValueError):
+                raise ValueError(f"{column} must be a number, got {value!r}.")
+            if number != number or number in (float("inf"), float("-inf")):
+                raise ValueError(f"{column} must be a finite number, got {value!r}.")
+            if number < 0:
+                raise ValueError(f"{column} cannot be negative, got {value!r}.")
 
 
 # ==========================================
