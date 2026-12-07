@@ -117,6 +117,11 @@ Predict for a sample customer from the command line:
 python src/predict.py
 ```
 
+`predict_customer` checks the input row first and raises a clear error for a
+missing field, more than one row, a negative or non-numeric tenure or charge,
+or a `SeniorCitizen` value other than 0 or 1. A blank `TotalCharges` is
+allowed, because brand new customers have none in the Telco data.
+
 Run the Streamlit app:
 
 ```bash
