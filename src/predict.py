@@ -68,6 +68,7 @@ def validate_customer(customer):
             f"predict_customer expects exactly one customer row, got {len(customer)}."
         )
     validate_numbers(customer)
+    validate_senior_citizen(customer)
 
 
 NUMBER_COLUMNS = ["tenure", "MonthlyCharges", "TotalCharges"]
@@ -93,6 +94,19 @@ def validate_numbers(customer):
                 raise ValueError(f"{column} must be a finite number, got {value!r}.")
             if number < 0:
                 raise ValueError(f"{column} cannot be negative, got {value!r}.")
+
+
+def validate_senior_citizen(customer):
+    """Raise a clear error unless SeniorCitizen is 0 or 1.
+
+    The Telco data stores it as 0 or 1. Any other value (for example the text
+    "Yes") would pass through the preprocessor as an unseen number.
+    """
+    if "SeniorCitizen" not in customer.columns:
+        return
+    for value in customer["SeniorCitizen"]:
+        if isinstance(value, bool) or value not in (0, 1):
+            raise ValueError(f"SeniorCitizen must be 0 or 1, got {value!r}.")
 
 
 # ==========================================
