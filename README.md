@@ -119,7 +119,7 @@ python src/predict.py
 
 `predict_customer` checks the input row first and raises a clear error for a
 missing field, more than one row, a negative or non-numeric tenure or charge,
-or a `SeniorCitizen` value other than 0 or 1. A blank `TotalCharges` is
+a `SeniorCitizen` value other than 0 or 1, a Yes/No field that is not exactly `Yes` or `No`, or an unknown gender, contract or internet service. A blank `TotalCharges` is
 allowed, because brand new customers have none in the Telco data.
 
 Run the Streamlit app:
