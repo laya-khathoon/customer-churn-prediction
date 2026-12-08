@@ -6,7 +6,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from predict import REQUIRED_COLUMNS, predict_customer  # noqa: E402
+from predict import SAMPLE_CUSTOMER, predict_customer  # noqa: E402
 
 
 class _IdentityPreprocessor:
@@ -23,7 +23,7 @@ class _FixedModel:
 
 
 def _customer():
-    return pd.DataFrame([{column: 0 for column in REQUIRED_COLUMNS}])
+    return SAMPLE_CUSTOMER.copy()
 
 
 def _model_data(probability, threshold):
