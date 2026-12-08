@@ -15,7 +15,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from predict import NUMBER_COLUMNS, REQUIRED_COLUMNS, predict_customer  # noqa: E402
+from predict import SAMPLE_CUSTOMER, predict_customer  # noqa: E402
 
 
 class PassthroughPreprocessor:
@@ -40,8 +40,7 @@ def _model_data(probability, threshold):
 
 
 def _row():
-    return pd.DataFrame([{column: (0 if column in NUMBER_COLUMNS else "x")
-                            for column in REQUIRED_COLUMNS}])
+    return SAMPLE_CUSTOMER.copy()
 
 
 def test_probability_below_threshold_predicts_no_churn():
