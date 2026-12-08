@@ -70,6 +70,7 @@ def validate_customer(customer):
     validate_numbers(customer)
     validate_senior_citizen(customer)
     validate_yes_no(customer)
+    validate_choices(customer)
 
 
 NUMBER_COLUMNS = ["tenure", "MonthlyCharges", "TotalCharges"]
@@ -125,6 +126,28 @@ def validate_yes_no(customer):
         for value in customer[column]:
             if value not in ("Yes", "No"):
                 raise ValueError(f"{column} must be 'Yes' or 'No', got {value!r}.")
+
+
+CHOICES = {
+    "gender": ("Female", "Male"),
+    "Contract": ("Month-to-month", "One year", "Two year"),
+    "InternetService": ("DSL", "Fiber optic", "No"),
+}
+
+
+def validate_choices(customer):
+    """Raise a clear error when gender, Contract or InternetService is unknown.
+
+    The error lists the allowed values so the fix is obvious.
+    """
+    for column, allowed in CHOICES.items():
+        if column not in customer.columns:
+            continue
+        for value in customer[column]:
+            if value not in allowed:
+                raise ValueError(
+                    f"{column} must be one of {', '.join(allowed)}, got {value!r}."
+                )
 
 
 # ==========================================
