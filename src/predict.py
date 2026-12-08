@@ -69,6 +69,7 @@ def validate_customer(customer):
         )
     validate_numbers(customer)
     validate_senior_citizen(customer)
+    validate_yes_no(customer)
 
 
 NUMBER_COLUMNS = ["tenure", "MonthlyCharges", "TotalCharges"]
@@ -107,6 +108,23 @@ def validate_senior_citizen(customer):
     for value in customer["SeniorCitizen"]:
         if isinstance(value, bool) or value not in (0, 1):
             raise ValueError(f"SeniorCitizen must be 0 or 1, got {value!r}.")
+
+
+YES_NO_COLUMNS = ["Partner", "Dependents", "PhoneService", "PaperlessBilling"]
+
+
+def validate_yes_no(customer):
+    """Raise a clear error unless the Yes/No fields hold exactly "Yes" or "No".
+
+    The Telco data only has those two spellings. Something like "yes" or "Y"
+    would reach the encoder as an unseen category and be silently ignored.
+    """
+    for column in YES_NO_COLUMNS:
+        if column not in customer.columns:
+            continue
+        for value in customer[column]:
+            if value not in ("Yes", "No"):
+                raise ValueError(f"{column} must be 'Yes' or 'No', got {value!r}.")
 
 
 # ==========================================
