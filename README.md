@@ -122,6 +122,19 @@ missing field, more than one row, a negative or non-numeric tenure or charge,
 a `SeniorCitizen` value other than 0 or 1, a Yes/No field that is not exactly `Yes` or `No`, or an unknown gender, contract or internet service. A blank `TotalCharges` is
 allowed, because brand new customers have none in the Telco data.
 
+To score several customers at once, pass a DataFrame of rows:
+
+```python
+from src.predict import count_at_risk, predict_many
+
+results = predict_many(customers, model_data)
+count_at_risk(results)   # {"customers": 40, "high_risk": 6, "predicted_churn": 9}
+```
+
+`predict_many` returns one dict per row (probability, yes/no at the saved
+threshold and the Low/Medium/High band) and names the failing row number when
+one row is bad, instead of failing the whole batch.
+
 Run the Streamlit app:
 
 ```bash
