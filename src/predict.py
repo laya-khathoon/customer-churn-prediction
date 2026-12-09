@@ -174,6 +174,49 @@ def predict_customer(customer, model_data):
 
 
 # ==========================================
+# 3b. Predict several customers at once
+# ==========================================
+
+def predict_many(customers, model_data):
+    """Return one result dict per row of a many-row DataFrame.
+
+    Every row is checked with the same rules as a single customer, so a bad
+    row names its own problem instead of failing the whole batch with a
+    traceback. Each result holds the probability, the yes/no decision at the
+    saved threshold and the plain-language risk band.
+    """
+    if not isinstance(customers, pd.DataFrame):
+        raise ValueError("predict_many expects a pandas DataFrame.")
+    if len(customers) == 0:
+        raise ValueError("predict_many needs at least one customer row.")
+    results = []
+    for position in range(len(customers)):
+        row = customers.iloc[[position]]
+        try:
+            probability, prediction = predict_customer(row, model_data)
+        except ValueError as exc:
+            raise ValueError(f"Row {position + 1}: {exc}") from None
+        results.append({
+            "row": position + 1,
+            "churn_probability": probability,
+            "will_churn": prediction,
+            "risk": risk_level(probability),
+        })
+    return results
+
+
+def count_at_risk(results):
+    """Return how many results are High risk and how many are predicted to churn."""
+    if not results:
+        return {"customers": 0, "high_risk": 0, "predicted_churn": 0}
+    return {
+        "customers": len(results),
+        "high_risk": sum(1 for item in results if item["risk"] == "High"),
+        "predicted_churn": sum(1 for item in results if item["will_churn"]),
+    }
+
+
+# ==========================================
 # 4. Plain-language risk level
 # ==========================================
 
