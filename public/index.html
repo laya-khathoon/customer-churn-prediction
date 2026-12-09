@@ -134,9 +134,9 @@ body { margin: 0; background-color: var(--bg); background-image: radial-gradient
 
   <button class="predict-btn" id="predictBtn" onclick="analyze()"><span>Analyze customer</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
 
-  <div id="errorBox" class="error-box hidden"></div>
+  <div id="errorBox" class="error-box hidden" role="alert"></div>
 
-  <div id="result" class="hidden">
+  <div id="result" class="hidden" aria-live="polite" tabindex="-1">
     <div class="result-card">
       <div class="result-label">Churn probability</div>
       <div class="probability" id="probability">0%</div>
@@ -178,7 +178,8 @@ async function analyze() {
   }
 
   btn.disabled = true;
-  btn.innerHTML = '<span class="spin"></span><span>Analyzing</span>';
+  btn.innerHTML = '<span class="spin" aria-hidden="true"></span><span>Analyzing…</span>';
+  btn.setAttribute("aria-busy", "true");
   try {
     const response = await fetch("/api", {
       method: "POST",
@@ -189,12 +190,16 @@ async function analyze() {
     if (!response.ok) { errorBox.textContent = data.error || "Prediction failed. Try again."; errorBox.classList.remove("hidden"); return; }
 
     const probEl = document.getElementById("probability");
-    const t0 = performance.now();
-    (function tick(now) {
-      const k = Math.min(1, (now - t0) / 600);
-      probEl.textContent = (data.percentage * (1 - Math.pow(1 - k, 3))).toFixed(2) + "%";
-      if (k < 1) requestAnimationFrame(tick);
-    })(t0);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      probEl.textContent = data.percentage.toFixed(2) + "%";
+    } else {
+      const t0 = performance.now();
+      (function tick(now) {
+        const k = Math.min(1, (now - t0) / 600);
+        probEl.textContent = (data.percentage * (1 - Math.pow(1 - k, 3))).toFixed(2) + "%";
+        if (k < 1) requestAnimationFrame(tick);
+      })(t0);
+    }
     const riskText = document.getElementById("riskText");
     riskText.textContent = data.risk.charAt(0)+data.risk.slice(1).toLowerCase();
     riskText.className = "risk-text " + (data.risk === "HIGH RISK" ? "high" : data.risk === "MEDIUM RISK" ? "medium" : "low");
@@ -206,13 +211,16 @@ async function analyze() {
     document.getElementById("statThreshold").textContent = data.threshold.toFixed(2);
 
     result.classList.remove("hidden");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     requestAnimationFrame(() => { document.getElementById("riskFill").style.width = data.percentage + "%"; });
-    result.scrollIntoView({behavior: "smooth", block: "nearest"});
+    result.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block: "nearest"});
+    result.focus({preventScroll: true});
   } catch (error) {
     errorBox.textContent = "Could not reach the prediction service. Try again in a moment.";
     errorBox.classList.remove("hidden");
   } finally {
     btn.disabled = false;
+    btn.removeAttribute("aria-busy");
     btn.innerHTML = '<span>Analyze customer</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   }
 }
