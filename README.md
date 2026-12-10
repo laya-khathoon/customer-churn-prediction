@@ -1,6 +1,8 @@
 # Customer Churn Prediction
 
-**Live demo:** https://customer-churn-prediction-q5kxzl9kzqgf6putmyc6yt.streamlit.app/
+**Live demo (Vercel):** https://customer-churn-prediction-ashy.vercel.app/
+
+**Streamlit version:** https://customer-churn-prediction-q5kxzl9kzqgf6putmyc6yt.streamlit.app/
 
 A machine learning project that predicts whether a customer is likely to churn based on customer demographics, service usage, contract details, and billing information.
 
