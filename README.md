@@ -173,4 +173,10 @@ requirements.txt     Direct dependencies
 
 ## Deployment
 
-The app is deployed on Streamlit Community Cloud from the `main` branch with `app.py` as the entry file.
+The app runs on two hosts from the same repository:
+
+- **Streamlit Community Cloud** builds `app.py` from `main`. This is the version with the full training and evaluation pages.
+- **Vercel** serves `public/index.html` and calls the Python function in `api/index.py`, which reads the model exported by `scripts/export_web_model.py` into `api/model_web.json`. That keeps the serverless function small. Steps and environment notes: [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md).
+
+After retraining, run `python scripts/export_web_model.py` before deploying, or
+the Vercel version keeps answering with the old model.
