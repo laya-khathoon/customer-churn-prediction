@@ -154,14 +154,21 @@ python -m pytest tests/
 ## Project Structure
 
 ```text
-app.py              Streamlit app
-src/train.py        Training and evaluation pipeline (importable functions)
-src/predict.py      Sample prediction script (importable functions)
-tests/              Offline pytest suite for training and prediction
-data/               Telco customer churn CSV
-models/             Saved model and preprocessing pipeline
-notebooks/          Data exploration
-requirements.txt    Direct dependencies
+app.py               Streamlit app
+web_model.py         Model wrapper used by the serverless API
+api/index.py         Vercel Python function behind the static page
+public/index.html    Static page the Vercel function serves
+scripts/             export_web_model.py, which writes api/model_web.json
+src/train.py         Training and evaluation pipeline (importable functions)
+src/predict.py       Sample prediction script (importable functions)
+tests/               Offline pytest suite for training and prediction
+data/                Telco customer churn CSV
+models/              Saved model and preprocessing pipeline
+notebooks/           Data exploration
+MODEL_CARD.md        What the model is, what it was trained on and its limits
+VERCEL_DEPLOYMENT.md Deploy steps for the serverless version
+vercel.json          Vercel build and security headers
+requirements.txt     Direct dependencies
 ```
 
 ## Deployment
