@@ -5,157 +5,270 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ChurnIQ | Customer Churn Prediction</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
 
 :root {
-  --bg: #101418; --surface: #171c22; --field: #0f1317; --line: #2a323b;
-  --text: #eef1f4; --muted: #98a3b0; --accent: #7cb4ff;
+  --bg: #0a0c10; --surface: #111419; --surface-2: #161a21; --field: #0d1015; --line: #242a33; --line-soft: #1b2027;
+  --text: #eef1f4; --muted: #949fac; --faint: #6d7885; --accent: #7cb4ff;
   --high: #f0877d; --medium: #e5b95c; --low: #6fcf9a;
-  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background-color: var(--bg); background-image: radial-gradient(#ffffff0d 1px, transparent 1px); background-size: 24px 24px; color: var(--text); font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.5; min-height: 100vh; }
-.container { max-width: 1120px; margin: 0 auto; padding: var(--s6) var(--s3) 64px; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  font-size: 15px; line-height: 1.55; min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(820px 420px at 82% -12%, rgba(124, 180, 255, 0.08), transparent 70%),
+    radial-gradient(620px 360px at 2% 106%, rgba(124, 180, 255, 0.04), transparent 70%);
+}
+.topbar {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; min-height: 62px; padding: 0 clamp(16px, 4vw, 40px);
+  border-bottom: 1px solid var(--line-soft); background: rgba(10, 12, 16, 0.86); backdrop-filter: blur(14px);
+}
+.brand { display: flex; align-items: center; gap: 11px; }
+.brand-mark {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
+  background: linear-gradient(155deg, #1b2838, #121821); border: 1px solid #26374b;
+  color: var(--accent); font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+}
+.brand-name { font-weight: 600; letter-spacing: -0.2px; }
+.brand-sub { font-size: 11.5px; color: var(--faint); }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px; border: 1px solid var(--line);
+  border-radius: 99px; background: var(--surface); color: var(--muted); font-size: 11.5px; white-space: nowrap;
+}
+.chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--low); display: block; }
 
-.hero { padding: var(--s4) 0 var(--s2); max-width: 720px; }
-.hero-title { margin: 0; font-size: clamp(32px, 5vw, 48px); line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
-.hero-description { margin: var(--s2) 0 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
-.hero-meta { margin: var(--s2) 0 0; color: var(--muted); font-size: 14px; }
+.layout {
+  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 372px;
+  gap: 34px; max-width: 1240px; margin: 0 auto; padding: 34px clamp(16px, 4vw, 40px) 72px; align-items: start;
+}
+.form-col { min-width: 0; }
 
-.section { margin-top: var(--s4); }
-.section-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: var(--s2); }
-.section-head .section-description { margin-bottom: 0; }
-.ico { width: 24px; height: 24px; flex: none; margin-top: 2px; fill: none; stroke: var(--accent); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.section-title { margin: 0; font-size: 20px; font-weight: 600; }
-.section-description { margin: 4px 0 var(--s2); color: var(--muted); font-size: 14px; }
+.hero { margin: 0 0 28px; max-width: 640px; }
+.hero-title {
+  margin: 0; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.08; font-weight: 600;
+  letter-spacing: -1.3px; text-wrap: balance;
+}
+.hero-description { margin: 14px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.65; }
+.hero-meta { margin: 14px 0 0; color: var(--faint); font-size: 12.5px; }
 
-.glass-card { transition: border-color 0.2s ease; padding: var(--s3); border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
-.fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3) var(--s2); }
-.fields.two { grid-template-columns: repeat(2, 1fr); }
-@media (max-width: 860px) { .fields, .fields.two { grid-template-columns: 1fr; } }
+.section { margin-top: 18px; }
+.card {
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden;
+}
+.card-head {
+  display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.ico { width: 18px; height: 18px; flex: none; margin-top: 2px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.section-title { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.1px; }
+.section-description { margin: 3px 0 0; color: var(--faint); font-size: 12px; }
+.card-body { padding: 18px; }
+.fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 14px; }
+.fields.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-.field label { display: block; color: var(--muted); font-size: 14px; margin-bottom: var(--s1); }
-.field select, .field input { width: 100%; padding: 10px 12px; border-radius: 6px; background: var(--field); border: 1px solid var(--line); color: var(--text); font-family: inherit; font-size: 14px; font-variant-numeric: tabular-nums; outline: none; }
+.field label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; font-weight: 500; }
+.field select, .field input {
+  width: 100%; height: 40px; padding: 0 11px; border-radius: 9px; background: var(--field);
+  border: 1px solid var(--line); color: var(--text); font-family: inherit; font-size: 13.5px;
+  font-variant-numeric: tabular-nums; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.field select {
+  appearance: none; -webkit-appearance: none; padding-right: 30px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23949fac' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat; background-position: right 11px center;
+}
+.field select:hover, .field input:hover { border-color: #333d4b; }
+.field select:focus, .field input:focus { border-color: #4a6a92; box-shadow: 0 0 0 3px rgba(124, 180, 255, 0.14); }
 .field select:focus-visible, .field input:focus-visible, .predict-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.predict-btn { width: 100%; height: 56px; margin-top: var(--s3); border: none; border-radius: 8px; background: var(--accent); color: #0b1118; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.15s ease; }
-.glass-card:hover { border-color: #3b4756; }
-.field select, .field input { transition: border-color 0.15s ease; }
-.field select:hover, .field input:hover { border-color: #46515f; }
-.predict-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
-.predict-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; }
+.predict-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; height: 50px; margin-top: 22px; border: none; border-radius: 11px;
+  background: var(--accent); color: #0b1118; font-size: 14.5px; font-weight: 600;
+  cursor: pointer; font-family: inherit; transition: background 0.15s ease, transform 0.1s ease;
+}
+.predict-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; }
+.predict-btn:hover:not(:disabled) { background: #95c3ff; }
 .predict-btn:hover:not(:disabled) svg { transform: translateX(4px); }
-.predict-btn:active:not(:disabled) { transform: scale(0.99); }
-.predict-btn:hover { background: #95c3ff; }
-.spin { width: 18px; height: 18px; border: 2px solid #0b111866; border-top-color: #0b1118; border-radius: 50%; animation: spin 0.7s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.predict-btn:active:not(:disabled) { transform: translateY(1px); }
 .predict-btn:disabled { opacity: 0.6; cursor: wait; }
+.spin { width: 16px; height: 16px; border: 2px solid #0b111866; border-top-color: #0b1118; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-.result-card { margin-top: var(--s4); padding: var(--s4); text-align: center; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); animation: resultEnter 0.3s ease-out; }
-@keyframes resultEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* ---------- result column ---------- */
+.result-col { position: sticky; top: 88px; }
+.result-card {
+  padding: 22px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line);
+  animation: resultEnter 0.35s ease-out;
+}
+@keyframes resultEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.result-label { color: var(--faint); font-size: 11px; letter-spacing: 1.1px; text-transform: uppercase; }
+.probability {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: clamp(44px, 5vw, 58px); font-weight: 500; line-height: 1.05;
+  margin: 10px 0 10px; font-variant-numeric: tabular-nums; letter-spacing: -1.5px;
+}
+.risk-text {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 99px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.2px; margin-bottom: 18px;
+  background: #1b2129; border: 1px solid var(--line); color: var(--muted);
+}
+.risk-text::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.risk-text.high { color: var(--high); border-color: #4a2a2a; background: #1e1414; }
+.risk-text.medium { color: var(--medium); border-color: #4a3c22; background: #1f1a12; }
+.risk-text.low { color: var(--low); border-color: #22402f; background: #111d17; }
+.risk-bar { height: 6px; border-radius: 99px; background: #1d232b; overflow: hidden; }
+.risk-fill { height: 100%; background: linear-gradient(90deg, #5f9bd8, var(--accent)); transition: width 0.7s cubic-bezier(.2,.7,.3,1); }
+.threshold { margin-top: 12px; color: var(--faint); font-size: 12px; display: flex; justify-content: space-between; gap: 10px; }
+.threshold strong { color: var(--text); font-variant-numeric: tabular-nums; font-weight: 500; }
+.verdict { margin-top: 18px; padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 500; line-height: 1.5; }
+.verdict.churn { background: #241716; border: 1px solid #4c2b28; color: #f3b0a9; }
+.verdict.stay { background: #12211a; border: 1px solid #274b39; color: #a4e0bf; }
 
-.result-label { color: var(--muted); font-size: 14px; }
-.probability { font-size: clamp(48px, 8vw, 72px); font-weight: 600; line-height: 1.1; margin: var(--s1) 0 4px; font-variant-numeric: tabular-nums; }
-.risk-text { font-size: 14px; font-weight: 600; margin-bottom: var(--s3); }
-.risk-text.high { color: var(--high); } .risk-text.medium { color: var(--medium); } .risk-text.low { color: var(--low); }
-.risk-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; max-width: 480px; margin: 0 auto; }
-.risk-fill { height: 100%; background: var(--accent); transition: width 0.6s ease-out; }
-.threshold { margin-top: var(--s2); color: var(--muted); font-size: 14px; }
-.threshold strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.stat { padding: 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.stat-value { font-family: 'IBM Plex Mono', monospace; font-size: 19px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.stat-label { margin-top: 4px; color: var(--faint); font-size: 11.5px; }
+.stat:last-child { grid-column: span 2; }
 
-.verdict { margin-top: var(--s3); padding: 12px var(--s2); border-radius: 8px; font-size: 14px; font-weight: 500; }
-.verdict.churn { background: #2a1a1a; border: 1px solid #5a2f2f; color: #f3b0a9; }
-.verdict.stay { background: #14261d; border: 1px solid #2b5a43; color: #a4e0bf; }
+.result-empty {
+  padding: 26px 22px; border-radius: 16px; border: 1px dashed #2b323d; background: #0d1015;
+}
+.result-empty .re-title { font-size: 13.5px; font-weight: 600; color: #cfd6de; }
+.result-empty .re-text { margin-top: 7px; font-size: 12.5px; color: var(--faint); line-height: 1.6; }
+#result:not(.hidden) ~ .result-empty { display: none; }
 
-.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-top: var(--s2); }
-@media (max-width: 640px) { .stats-row { grid-template-columns: 1fr; } }
-.stat { padding: var(--s3); border-radius: 8px; background: var(--surface); border: 1px solid var(--line); text-align: center; }
-.stat-value { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.stat-label { margin-top: 4px; color: var(--muted); font-size: 14px; }
-
-.error-box { margin-top: var(--s3); padding: 12px var(--s2); border-radius: 8px; background: #2a1a1a; border: 1px solid #5a2f2f; color: #f3b0a9; font-size: 14px; }
-.footer { margin-top: var(--s6); text-align: center; color: var(--muted); font-size: 14px; }
+.error-box {
+  margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #241716;
+  border: 1px solid #4c2b28; color: #f3b0a9; font-size: 13px;
+}
+.footer { grid-column: 1 / -1; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line-soft); color: var(--faint); font-size: 12px; }
 .hidden { display: none; }
+
+@media (max-width: 1000px) {
+  .layout { grid-template-columns: 1fr; gap: 22px; }
+  .result-col { position: static; }
+}
+@media (max-width: 860px) {
+  .fields, .fields.two { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) {
+  .fields, .fields.two { grid-template-columns: 1fr; }
+  .chip { display: none; }
+  .card-body { padding: 16px; }
+  .hero { margin-bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 
-<div class="container">
-
-  <div class="hero">
-    <h1 class="hero-title">Predict which telecom customers are likely to leave</h1>
-    <p class="hero-description">Enter a customer's profile, services and billing details. The trained XGBoost model estimates how likely they are to leave, so retention teams know where to act first.</p>
-    <p class="hero-meta">ChurnIQ uses an XGBoost classifier with 200 decision trees, trained on the Telco Customer dataset.</p>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">CQ</span>
+    <div>
+      <div class="brand-name">ChurnIQ</div>
+      <div class="brand-sub">Customer churn prediction</div>
+    </div>
   </div>
+  <span class="chip"><i></i>XGBoost · 200 trees · Telco dataset</span>
+</header>
 
-  <div class="section">
-    <div class="section-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div><h2 class="section-title">Customer Profile</h2><div class="section-description">Basic customer information</div></div></div>
-    <div class="glass-card">
-      <div class="fields">
-        <div class="field"><label for="gender">Gender</label><select id="gender"><option>Male</option><option>Female</option></select></div>
-        <div class="field"><label for="SeniorCitizen">Senior Citizen</label><select id="SeniorCitizen"><option value="0">No</option><option value="1">Yes</option></select></div>
-        <div class="field"><label for="Partner">Partner</label><select id="Partner"><option>Yes</option><option>No</option></select></div>
-        <div class="field"><label for="Dependents">Dependents</label><select id="Dependents"><option>Yes</option><option>No</option></select></div>
-        <div class="field"><label for="tenure">Tenure (months)</label><input id="tenure" type="number" min="0" max="100" value="12"></div>
-        <div class="field"><label for="PhoneService">Phone Service</label><select id="PhoneService"><option>Yes</option><option>No</option></select></div>
-        <div class="field"><label for="MultipleLines">Multiple Lines</label><select id="MultipleLines"><option>Yes</option><option>No</option><option>No phone service</option></select></div>
-        <div class="field"><label for="Contract">Contract</label><select id="Contract"><option>Month-to-month</option><option>One year</option><option>Two year</option></select></div>
-        <div class="field"><label for="PaperlessBilling">Paperless Billing</label><select id="PaperlessBilling"><option>Yes</option><option>No</option></select></div>
+<div class="layout">
+  <div class="form-col">
+
+    <div class="hero">
+      <h1 class="hero-title">Predict which telecom customers are likely to leave</h1>
+      <p class="hero-description">Enter a customer's profile, services and billing details. The trained XGBoost model estimates how likely they are to leave, so retention teams know where to act first.</p>
+      <p class="hero-meta">ChurnIQ uses an XGBoost classifier with 200 decision trees, trained on the Telco Customer dataset.</p>
+    </div>
+
+    <div class="section">
+      <div class="card">
+        <div class="card-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div><h2 class="section-title">Customer profile</h2><p class="section-description">Basic customer information</p></div></div>
+        <div class="card-body">
+          <div class="fields">
+            <div class="field"><label for="gender">Gender</label><select id="gender"><option>Male</option><option>Female</option></select></div>
+            <div class="field"><label for="SeniorCitizen">Senior Citizen</label><select id="SeniorCitizen"><option value="0">No</option><option value="1">Yes</option></select></div>
+            <div class="field"><label for="Partner">Partner</label><select id="Partner"><option>Yes</option><option>No</option></select></div>
+            <div class="field"><label for="Dependents">Dependents</label><select id="Dependents"><option>Yes</option><option>No</option></select></div>
+            <div class="field"><label for="tenure">Tenure (months)</label><input id="tenure" type="number" min="0" max="100" value="12"></div>
+            <div class="field"><label for="PhoneService">Phone Service</label><select id="PhoneService"><option>Yes</option><option>No</option></select></div>
+            <div class="field"><label for="MultipleLines">Multiple Lines</label><select id="MultipleLines"><option>Yes</option><option>No</option><option>No phone service</option></select></div>
+            <div class="field"><label for="Contract">Contract</label><select id="Contract"><option>Month-to-month</option><option>One year</option><option>Two year</option></select></div>
+            <div class="field"><label for="PaperlessBilling">Paperless Billing</label><select id="PaperlessBilling"><option>Yes</option><option>No</option></select></div>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="section">
-    <div class="section-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg><div><h2 class="section-title">Service Usage</h2><div class="section-description">Customer subscriptions and service features</div></div></div>
-    <div class="glass-card">
-      <div class="fields">
-        <div class="field"><label for="InternetService">Internet Service</label><select id="InternetService"><option>DSL</option><option>Fiber optic</option><option>No</option></select></div>
-        <div class="field"><label for="OnlineSecurity">Online Security</label><select id="OnlineSecurity"><option>Yes</option><option>No</option><option>No internet service</option></select></div>
-        <div class="field"><label for="OnlineBackup">Online Backup</label><select id="OnlineBackup"><option>Yes</option><option>No</option><option>No internet service</option></select></div>
-        <div class="field"><label for="DeviceProtection">Device Protection</label><select id="DeviceProtection"><option>Yes</option><option>No</option><option>No internet service</option></select></div>
-        <div class="field"><label for="TechSupport">Tech Support</label><select id="TechSupport"><option>Yes</option><option>No</option><option>No internet service</option></select></div>
-        <div class="field"><label for="StreamingTV">Streaming TV</label><select id="StreamingTV"><option>Yes</option><option>No</option><option>No internet service</option></select></div>
-        <div class="field"><label for="StreamingMovies">Streaming Movies</label><select id="StreamingMovies"><option>Yes</option><option>No</option><option>No internet service</option></select></div>
-        <div class="field"><label for="PaymentMethod">Payment Method</label><select id="PaymentMethod"><option>Electronic check</option><option>Mailed check</option><option>Bank transfer (automatic)</option><option>Credit card (automatic)</option></select></div>
+    <div class="section">
+      <div class="card">
+        <div class="card-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg><div><h2 class="section-title">Service usage</h2><p class="section-description">Customer subscriptions and service features</p></div></div>
+        <div class="card-body">
+          <div class="fields">
+            <div class="field"><label for="InternetService">Internet Service</label><select id="InternetService"><option>DSL</option><option>Fiber optic</option><option>No</option></select></div>
+            <div class="field"><label for="OnlineSecurity">Online Security</label><select id="OnlineSecurity"><option>Yes</option><option>No</option><option>No internet service</option></select></div>
+            <div class="field"><label for="OnlineBackup">Online Backup</label><select id="OnlineBackup"><option>Yes</option><option>No</option><option>No internet service</option></select></div>
+            <div class="field"><label for="DeviceProtection">Device Protection</label><select id="DeviceProtection"><option>Yes</option><option>No</option><option>No internet service</option></select></div>
+            <div class="field"><label for="TechSupport">Tech Support</label><select id="TechSupport"><option>Yes</option><option>No</option><option>No internet service</option></select></div>
+            <div class="field"><label for="StreamingTV">Streaming TV</label><select id="StreamingTV"><option>Yes</option><option>No</option><option>No internet service</option></select></div>
+            <div class="field"><label for="StreamingMovies">Streaming Movies</label><select id="StreamingMovies"><option>Yes</option><option>No</option><option>No internet service</option></select></div>
+            <div class="field"><label for="PaymentMethod">Payment Method</label><select id="PaymentMethod"><option>Electronic check</option><option>Mailed check</option><option>Bank transfer (automatic)</option><option>Credit card (automatic)</option></select></div>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="section">
-    <div class="section-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg><div><h2 class="section-title">Billing Information</h2><div class="section-description">Customer payment and billing information</div></div></div>
-    <div class="glass-card">
-      <div class="fields two">
-        <div class="field"><label for="MonthlyCharges">Monthly Charges</label><input id="MonthlyCharges" type="number" min="0" step="0.05" value="70"></div>
-        <div class="field"><label for="TotalCharges">Total Charges</label><input id="TotalCharges" type="number" min="0" step="0.05" value="840"></div>
+    <div class="section">
+      <div class="card">
+        <div class="card-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg><div><h2 class="section-title">Billing information</h2><p class="section-description">Customer payment and billing information</p></div></div>
+        <div class="card-body">
+          <div class="fields two">
+            <div class="field"><label for="MonthlyCharges">Monthly Charges</label><input id="MonthlyCharges" type="number" min="0" step="0.05" value="70"></div>
+            <div class="field"><label for="TotalCharges">Total Charges</label><input id="TotalCharges" type="number" min="0" step="0.05" value="840"></div>
+          </div>
+        </div>
       </div>
     </div>
+
+    <button class="predict-btn" id="predictBtn" onclick="analyze()"><span>Analyze customer</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+
+    <div id="errorBox" class="error-box hidden" role="alert"></div>
+
   </div>
 
-  <button class="predict-btn" id="predictBtn" onclick="analyze()"><span>Analyze customer</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
-
-  <div id="errorBox" class="error-box hidden" role="alert"></div>
-
-  <div id="result" class="hidden" aria-live="polite" tabindex="-1">
-    <div class="result-card">
-      <div class="result-label">Churn probability</div>
-      <div class="probability" id="probability">0%</div>
-      <div class="risk-text" id="riskText"></div>
-      <div class="risk-bar"><div class="risk-fill" id="riskFill" style="width:0%"></div></div>
-      <div class="threshold">Classification threshold: <strong id="thresholdValue"></strong></div>
-      <div class="verdict" id="verdict"></div>
+  <aside class="result-col">
+    <div id="result" class="hidden" aria-live="polite" tabindex="-1">
+      <div class="result-card">
+        <div class="result-label">Churn probability</div>
+        <div class="probability" id="probability">0%</div>
+        <div class="risk-text" id="riskText"></div>
+        <div class="risk-bar"><div class="risk-fill" id="riskFill" style="width:0%"></div></div>
+        <div class="threshold"><span>Classification threshold</span><strong id="thresholdValue"></strong></div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><div class="stat-value" id="statProb"></div><div class="stat-label">Churn probability</div></div>
+        <div class="stat"><div class="stat-value" id="statThreshold"></div><div class="stat-label">Decision threshold</div></div>
+        <div class="stat"><div class="stat-value">XGBoost</div><div class="stat-label">Model</div></div>
+      </div>
     </div>
-    <div class="stats-row">
-      <div class="stat"><div class="stat-value" id="statProb"></div><div class="stat-label">Churn probability</div></div>
-      <div class="stat"><div class="stat-value" id="statThreshold"></div><div class="stat-label">Decision threshold</div></div>
-      <div class="stat"><div class="stat-value">XGBoost</div><div class="stat-label">Model</div></div>
+    <div class="result-empty">
+      <div class="re-title">No analysis yet</div>
+      <div class="re-text">Fill in the customer profile and run an analysis. The churn probability, risk level and decision appear here.</div>
     </div>
-  </div>
+  </aside>
 
-  <div class="footer">
-    ChurnIQ. Built with Python, XGBoost and scikit-learn.
-  </div>
-
+  <div class="footer">ChurnIQ. Built with Python, XGBoost and scikit-learn.</div>
 </div>
 
 <script>
