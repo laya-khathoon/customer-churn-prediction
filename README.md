@@ -151,7 +151,7 @@ Run the test suite (offline, uses the bundled CSV and saved model):
 python -m pytest tests/
 ```
 
-90 tests across 16 files. They are offline: they use the bundled CSV and the
+158 tests across 26 files. They are offline: they use the bundled CSV and the
 saved model, so no training run and no network are needed.
 
 ## Project Structure
