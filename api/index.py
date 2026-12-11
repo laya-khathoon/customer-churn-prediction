@@ -6,6 +6,8 @@ scripts/export_web_model.py converts models/churn_model.pkl into
 api/model_web.json and web_model.py evaluates it dependency-free.
 """
 
+from __future__ import annotations
+
 from http.server import BaseHTTPRequestHandler
 import json
 import sys
@@ -18,7 +20,7 @@ from web_model import load_web_model, predict_customer, REQUIRED_FIELDS
 WEB_MODEL = load_web_model()
 
 
-def run_action(data):
+def run_action(data: object) -> dict:
     if not isinstance(data, dict):
         raise ValueError("Send a JSON object.")
     action = data.get("action", "predict")
@@ -61,7 +63,7 @@ def run_action(data):
 
 
 class handler(BaseHTTPRequestHandler):
-    def _reply(self, status, payload):
+    def _reply(self, status: int, payload: dict) -> None:
         body = json.dumps(payload).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
