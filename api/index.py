@@ -19,6 +19,21 @@ from web_model import load_web_model, predict_customer, REQUIRED_FIELDS
 
 WEB_MODEL = load_web_model()
 
+# Display bands for the web page. They match LOW_RISK_BELOW and HIGH_RISK_FROM
+# in src/predict.py, so the same probability gets the same label on the
+# Streamlit app and on the Vercel page.
+LOW_RISK_BELOW = 0.30
+HIGH_RISK_FROM = 0.60
+
+
+def risk_label(probability: float) -> str:
+    """Return the display band for a churn probability, in the 30/60 bands."""
+    if probability < LOW_RISK_BELOW:
+        return "LOW RISK"
+    if probability < HIGH_RISK_FROM:
+        return "MEDIUM RISK"
+    return "HIGH RISK"
+
 
 def run_action(data: object) -> dict:
     if not isinstance(data, dict):
@@ -40,12 +55,7 @@ def run_action(data: object) -> dict:
 
     probability, prediction = predict_customer(customer, WEB_MODEL)
     percentage = probability * 100
-    if probability >= 0.70:
-        risk = "HIGH RISK"
-    elif probability >= 0.40:
-        risk = "MEDIUM RISK"
-    else:
-        risk = "LOW RISK"
+    risk = risk_label(probability)
 
     return {
         "probability": round(probability, 6),
