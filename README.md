@@ -127,7 +127,7 @@ allowed, because brand new customers have none in the Telco data.
 To score several customers at once, pass a DataFrame of rows:
 
 ```python
-from src.predict import count_at_risk, predict_many
+from src.predict import count_at_risk, predict_many, risk_level
 
 results = predict_many(customers, model_data)
 count_at_risk(results)   # {"customers": 40, "high_risk": 6, "predicted_churn": 9}
@@ -183,3 +183,25 @@ The app runs on two hosts from the same repository:
 
 After retraining, run `python scripts/export_web_model.py` before deploying, or
 the Vercel version keeps answering with the old model.
+
+## Risk bands
+
+The probability the model prints is turned into a display band by
+`risk_level` in `src/predict.py`, and the Vercel page in `api/index.py` uses
+the same numbers, so one probability never gets two labels:
+
+| Band | Probability |
+| --- | --- |
+| Low | below 30% |
+| Medium | 30% up to 60% |
+| High | 60% and above |
+
+The bands are for reading the result, not for the decision: whether a
+customer is predicted to churn still uses the threshold saved with the model.
+
+## Pinned versions
+
+`requirements.txt` pins pandas, numpy, scikit-learn, xgboost, joblib and
+pytest to the versions the suite last ran with (158 tests, 2026-12-13).
+Streamlit stays on a range because the dashboard is exercised on the live
+Streamlit app rather than in the offline suite.
