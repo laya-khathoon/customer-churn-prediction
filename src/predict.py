@@ -216,6 +216,37 @@ def count_at_risk(results):
     }
 
 
+def top_risk_customers(results, limit=5):
+    """Return the results most likely to churn, highest probability first.
+
+    The retention call list is the first thing anyone asks for, so this keeps
+    the ranking in one tested place. Ties keep their original row order, so the
+    same batch always produces the same list. limit must be a whole number of
+    at least 1.
+    """
+    if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+        raise ValueError("limit must be a whole number of at least 1.")
+    if not results:
+        return []
+    ranked = sorted(results, key=lambda item: item["churn_probability"],
+                    reverse=True)
+    return ranked[:limit]
+
+
+def risk_band_counts(results):
+    """Count the results in each risk band, always with all three keys.
+
+    The counts always carry Low, Medium and High so a page can show three
+    numbers without checking whether a band was empty.
+    """
+    counts = {"Low": 0, "Medium": 0, "High": 0}
+    for item in results or []:
+        band = item.get("risk")
+        if band in counts:
+            counts[band] += 1
+    return counts
+
+
 # ==========================================
 # 4. Plain-language risk level
 # ==========================================
