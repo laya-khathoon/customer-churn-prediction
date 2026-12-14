@@ -127,15 +127,20 @@ allowed, because brand new customers have none in the Telco data.
 To score several customers at once, pass a DataFrame of rows:
 
 ```python
-from src.predict import count_at_risk, predict_many, risk_level
+from src.predict import (count_at_risk, predict_many, risk_band_counts,
+                         risk_level, top_risk_customers)
 
 results = predict_many(customers, model_data)
-count_at_risk(results)   # {"customers": 40, "high_risk": 6, "predicted_churn": 9}
+count_at_risk(results)      # {"customers": 40, "high_risk": 6, "predicted_churn": 9}
+risk_band_counts(results)   # {"Low": 26, "Medium": 8, "High": 6}
+top_risk_customers(results, limit=5)   # the five most likely to churn, first
 ```
 
 `predict_many` returns one dict per row (probability, yes/no at the saved
 threshold and the Low/Medium/High band) and names the failing row number when
-one row is bad, instead of failing the whole batch.
+one row is bad, instead of failing the whole batch. `top_risk_customers` ranks
+those results for the retention call list, and `risk_band_counts` gives the
+three band totals with every band always present.
 
 Run the Streamlit app:
 
