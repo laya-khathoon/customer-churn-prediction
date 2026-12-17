@@ -58,3 +58,21 @@ pip install -r requirements.txt
 python src/train.py     # trains, picks the threshold, writes the pickle
 python -m pytest tests/ # offline checks, including threshold behaviour
 ```
+
+
+## Reading a score
+
+The number the app shows is a probability for one customer, not a promise
+about them. Three ways to read it:
+
+- **Bands.** Under 30% is Low, 30% to 60% is Medium, and 60% and up is High.
+  The bands are fixed in `src/predict.py` and shown under the bar on the web
+  page, so a score is always read the same way.
+- **The line.** A customer is counted as predicted churn when the probability
+  reaches the decision threshold the model was trained with. The threshold is
+  shown next to the bar, so a 55% customer can sit above or below it depending
+  on the model.
+- **The batch.** Adding the probabilities of a list of customers gives the
+  number of customers that list is expected to lose (`expected_churners`).
+  This is a better planning number than counting only the ones over the line,
+  because it uses the confidence of every row.
