@@ -63,6 +63,8 @@ body { margin: 0; background-color: var(--bg); background-image: radial-gradient
 .risk-fill { height: 100%; background: var(--accent); transition: width 0.6s ease-out; }
 .threshold { margin-top: var(--s2); color: var(--muted); font-size: 14px; }
 .threshold strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.risk-legend { display: flex; justify-content: space-between; gap: 8px; max-width: 480px; margin: 6px auto 0; color: var(--muted); font-size: 12px; }
+.risk-legend .low { color: var(--low); } .risk-legend .medium { color: var(--medium); } .risk-legend .high { color: var(--high); }
 
 .verdict { margin-top: var(--s3); padding: 12px var(--s2); border-radius: 8px; font-size: 14px; font-weight: 500; }
 .verdict.churn { background: #2a1a1a; border: 1px solid #5a2f2f; color: #f3b0a9; }
@@ -143,6 +145,7 @@ body { margin: 0; background-color: var(--bg); background-image: radial-gradient
       <div class="risk-text" id="riskText"></div>
       <div class="risk-bar"><div class="risk-fill" id="riskFill" style="width:0%"></div></div>
       <div class="threshold">Classification threshold: <strong id="thresholdValue"></strong></div>
+      <div class="risk-legend" aria-hidden="true"><span class="low">Low: under 30%</span><span class="medium">Medium: 30 to 60%</span><span class="high">High: 60% and up</span></div>
       <div class="verdict" id="verdict"></div>
     </div>
     <div class="stats-row">
