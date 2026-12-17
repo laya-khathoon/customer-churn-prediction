@@ -216,6 +216,22 @@ def count_at_risk(results):
     }
 
 
+def expected_churners(results):
+    """Return how many customers the batch is expected to lose.
+
+    Each churn probability is the chance that one customer leaves, so adding
+    the probabilities up gives the number of customers a batch of this shape
+    would lose on average. It answers a different question from
+    `count_at_risk`, which counts the ones already over the line: 100
+    customers at 40% each are expected to lose 40, while none of them counts
+    as predicted churn. An empty batch is 0.0, and the total is rounded to two
+    decimals so the same batch always prints the same number.
+    """
+    total = sum(float(item.get("churn_probability") or 0.0)
+                for item in results or [])
+    return round(total, 2)
+
+
 def top_risk_customers(results, limit=5):
     """Return the results most likely to churn, highest probability first.
 
