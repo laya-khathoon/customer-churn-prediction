@@ -16,14 +16,16 @@ class _IdentityPreprocessor:
 
 
 class _ProbabilityModel:
-    """Returns the next probability from a list, one row per call."""
+    """Returns the next probabilities from a list, one per row of the frame."""
 
     def __init__(self, probabilities):
         self.probabilities = list(probabilities)
 
     def predict_proba(self, frame):
-        probability = self.probabilities.pop(0)
-        return np.array([[1 - probability, probability]])
+        count = len(frame)
+        chosen = self.probabilities[:count]
+        del self.probabilities[:count]
+        return np.array([[1 - probability, probability] for probability in chosen])
 
 
 def _model_data(probabilities, threshold=0.5):

@@ -225,20 +225,30 @@ def predict_many(customers, model_data):
         raise ValueError("predict_many expects a pandas DataFrame.")
     if len(customers) == 0:
         raise ValueError("predict_many needs at least one customer row.")
-    results = []
+
+    # Every row is checked on its own first, so a bad row still names its own
+    # problem. The checking is pure pandas and cheap; the transform and the
+    # predict are the expensive steps, so they run once for the whole frame
+    # instead of once per row.
     for position in range(len(customers)):
-        row = customers.iloc[[position]]
         try:
-            probability, prediction = predict_customer(row, model_data)
+            validate_customer(customers.iloc[[position]])
         except ValueError as exc:
             raise ValueError(f"Row {position + 1}: {exc}") from None
-        results.append({
+
+    processed = model_data["preprocessor"].transform(customers)
+    probabilities = model_data["model"].predict_proba(processed)[:, 1]
+    threshold = model_data["threshold"]
+
+    return [
+        {
             "row": position + 1,
-            "churn_probability": probability,
-            "will_churn": prediction,
-            "risk": risk_level(probability),
-        })
-    return results
+            "churn_probability": float(probability),
+            "will_churn": bool(probability >= threshold),
+            "risk": risk_level(float(probability)),
+        }
+        for position, probability in enumerate(probabilities)
+    ]
 
 
 def count_at_risk(results):
