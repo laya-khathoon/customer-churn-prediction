@@ -71,6 +71,7 @@ def validate_customer(customer):
     validate_senior_citizen(customer)
     validate_yes_no(customer)
     validate_choices(customer)
+    validate_services(customer)
 
 
 NUMBER_COLUMNS = ["tenure", "MonthlyCharges", "TotalCharges"]
@@ -126,6 +127,41 @@ def validate_yes_no(customer):
         for value in customer[column]:
             if value not in ("Yes", "No"):
                 raise ValueError(f"{column} must be 'Yes' or 'No', got {value!r}.")
+
+
+# The service fields each allow the plain Yes/No plus one "not subscribed"
+# spelling, and PaymentMethod has its own four values. The dataset uses
+# exactly these, so anything else would reach the encoder as an unseen
+# category and be dropped without a word.
+SERVICE_CHOICES = {
+    "MultipleLines": ("Yes", "No", "No phone service"),
+    "OnlineSecurity": ("Yes", "No", "No internet service"),
+    "OnlineBackup": ("Yes", "No", "No internet service"),
+    "DeviceProtection": ("Yes", "No", "No internet service"),
+    "TechSupport": ("Yes", "No", "No internet service"),
+    "StreamingTV": ("Yes", "No", "No internet service"),
+    "StreamingMovies": ("Yes", "No", "No internet service"),
+    "PaymentMethod": ("Electronic check", "Mailed check",
+                      "Bank transfer (automatic)", "Credit card (automatic)"),
+}
+
+
+def validate_services(customer):
+    """Raise a clear error when a service field holds an unknown spelling.
+
+    These fields used to pass through unchecked: a lowercase "no" or a bare
+    "None" reached the encoder as an unseen category and was ignored, so the
+    prediction quietly used the wrong customer. The error names the field and
+    lists what it accepts.
+    """
+    for column, allowed in SERVICE_CHOICES.items():
+        if column not in customer.columns:
+            continue
+        for value in customer[column]:
+            if value not in allowed:
+                raise ValueError(
+                    f"{column} must be one of {', '.join(allowed)}, got {value!r}."
+                )
 
 
 CHOICES = {
